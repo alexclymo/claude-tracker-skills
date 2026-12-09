@@ -1,6 +1,6 @@
 ---
 name: tracker-lookup
-description: Use when the user asks to check past work — "check what we've done", "have we tried this before", "look back at our earlier work", "what did we decide about X" — or when you are stuck, about to design or replace something the project may have built before, or suspect its task docs, code, or history hold the answer. Searches the project's tracker/, code, and git through a coordinator subagent and leaves a dated report. Manages project task *documents* on disk, not Claude Code's in-session task tools (TaskCreate/TaskList), which never persist.
+description: Use when the user asks to check past work — "check what we've done", "have we tried this before", "look back at our earlier work", "what did we decide about X" — or when the agent is stuck, about to design or replace something the project may have built before, or suspects the project's task docs, code, or history hold the answer. Searches the project's tracker/, code, and git through a coordinator subagent and leaves a dated report. Manages project task *documents* on disk, not Claude Code's in-session task tools (TaskCreate/TaskList), which never persist.
 ---
 
 # tracker-lookup
@@ -28,7 +28,7 @@ This project only, unless the user named another. Without subagents, do 3 and 4 
 ## 3. Search (coordinator)
 
 **Tracker first; it holds the why and the failures.** Grep `tracker/` (INDEX, `detail/`,
-`ARCHIVE.md`, `JOURNAL.md`) and `CLAUDE.md` below its tracker block for the names. Open only hits.
+`ARCHIVE.md`, `JOURNAL.md`) and `CLAUDE.md` outside its tracker block for the names. Open only hits.
 For each:
 
 - Read to the final decision or the end of the Progress log; a log entry records a belief at
@@ -38,13 +38,15 @@ For each:
 - Once you find the production rule, grep each of its function and setting names across
   `tracker/` and open every file that hits: why a setting has its value, and what the next value
   broke, sits under that name — often deep in a long log, not in the task's own words.
+- An earlier report in `tracker/lookups/` is a lead, not evidence: check it against its sources.
 
-**Then the code, aimed by what the tracker named.** Send one or two searchers (a mid-tier model
-is enough; give each the exact files, names and question) at the closest prior instance's newest
-production code — the function that does the work *and* the driver or entry point that calls it,
-where its settings, bounds, starting values, schedules and convergence gates live — and at git:
-`git log -S<name>` / `-G<regex>` for when it changed, commit messages, comments naming an
-incident. Search inline only when the whole project is a handful of files.
+**Then the code, aimed by what the tracker named, or by the brief's names if it named nothing.**
+Send one or two searchers (a mid-tier model is enough; give each the exact files, names and
+question) at the closest prior instance's newest production code — the function that does the
+work *and* the driver or entry point that calls it, where its settings, bounds, starting values,
+schedules and convergence gates live — and at git: `git log -S<name>` / `-G<regex>` for when it
+changed, commit messages, comments naming an incident. Search inline if you cannot start
+subagents or the whole project is a handful of files; report the same way.
 
 Stop at the final decision. If both passes find nothing, say so; do not widen the search.
 
@@ -56,13 +58,14 @@ If `tracker/` exists, write `tracker/lookups/YYYY-MM-DD_<topic>.md`:
 
 ```markdown
 # Lookup — <topic>
-*Snapshot as of YYYY-MM-DD; not maintained — later work may supersede it.*
+
+*File type: **snapshot** — written once on YYYY-MM-DD, never edited; later work may supersede it.*
 Question: <the decision>
 
 ## What we do now
 <the production rule; its settings, bounds, start and stop rules; scope tag; where it lives>
 ## Tried and rejected
-<each approach, why it failed, status (current / superseded / abandoned), source>
+<each approach, why it failed, status (still rejected / superseded by X / abandoned), source>
 ## Reuse vs change
 <what to port as-is; what must be adapted for this case, and why>
 ## Sources
@@ -72,7 +75,7 @@ Question: <the decision>
 ```
 
 Return at most ten lines: the production rule, the rejected approaches in a phrase each, and
-the report's path. No `tracker/`: write no file; return the report itself.
+the report's path. No `tracker/`: write no file; return the whole report instead.
 
 ## 5. After (you)
 
@@ -80,6 +83,7 @@ Read the summary. If a task fits, add to its detail file's `## Notes`:
 
 `- **Lookup YYYY-MM-DD — <topic>.** <main findings, ≤3 lines>. Report: tracker/lookups/<file>.`
 
-If that makes its `## Current state` untrue, rewrite the head in the same edit. No task fits:
-skip this and tell the user where the report is. Edit no other tracker file, and never commit:
+If that makes its `## Current state` untrue, rewrite the head in the same edit, with
+`*Refreshed: <today>*`. No task fits: skip this and tell the user where the report is. No
+`tracker/`: give the user the report in chat. Edit no other tracker file, and never commit:
 `tracker-close` commits `tracker/` with the rest of the session.

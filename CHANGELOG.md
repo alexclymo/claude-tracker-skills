@@ -25,9 +25,9 @@ fixes reach existing trackers.
   agent is stuck or suspects past work holds the answer. A coordinator subagent searches the
   tracker first, then the code and git history the tracker points to, reading each hit to its final
   ruling and keeping scope tags. It writes a dated report to `tracker/lookups/` and returns a short
-  summary; the agent adds a one-line pointer to the task's notes. It edits nothing else and never
-  commits: `tracker-close` commits the report with the rest of `tracker/`. Without subagents, it
-  searches inline.
+  summary; the agent adds a short pointer to the task's notes, refreshing the task's head if the
+  pointer makes it untrue. It edits nothing else and never commits: `tracker-close` commits the
+  report with the rest of `tracker/`. Without subagents, it searches inline.
 - **Migrating:** install the new folder alongside the other three (the usual `rm -r` and copy does
   it). Nothing in projects changes by hand; the next `tracker-audit` brings a project's stamp to
   `3.8`.

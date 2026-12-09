@@ -19,8 +19,8 @@ Everything below is about making sure it gets read.
 The rest is minor. The skills need to be installed where your agent looks for them. `tracker-audit`
 asks its walkthrough questions with a Claude Code tool (`AskUserQuestion`) and may hand big reads to
 subagents, and `tracker-lookup` hands its whole search to one; another agent can just ask in chat
-and read inline. The `R:Claude` column in the task
-tables is only a name, which could be replaced with `R:Agent` or similar if desired.
+and read inline. The `R:Claude` column in the task tables is only a name, which could be replaced
+with `R:Agent` or similar if desired.
 
 ## One agent, not Claude Code
 
@@ -93,8 +93,9 @@ As of November 2026, with Codex CLI as a backup alongside Claude Code, in the se
 Codex finds the three skills through the symlinks, loads `CLAUDE.md`, and answers "what are our open
 tasks?" correctly from `INDEX.md`, `PRIORITIES.md` and the detail files.
 
-Not yet tested: running `tracker-setup`, `tracker-close` or `tracker-audit` end to end under
-Codex; the audit's walkthrough without `AskUserQuestion`; and the single-agent install prompt.
+Not yet tested: running `tracker-setup`, `tracker-close`, `tracker-audit` or `tracker-lookup` end to
+end under Codex; the audit's walkthrough without `AskUserQuestion`; and the single-agent install
+prompt.
 Paths and config keys for other agents change quickly — check them against your agent's own docs.
 
 A local model run *through* Claude Code (for example via Ollama) needs none of this, since it is

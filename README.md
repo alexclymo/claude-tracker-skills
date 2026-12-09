@@ -175,8 +175,8 @@ and walks you through the fixes. It also offers to migrate an older tracker form
 **`tracker-lookup`** — run when you want the agent to check what the project already learned before
 a decision: "check what we've done", "have we tried this before". The agent may also reach for it
 when stuck. A coordinator subagent searches the tracker first, then the code and git history it
-points to, and writes a dated report to `tracker/lookups/`; the agent adds a one-line pointer to the
-task's notes. It reads everything else and changes nothing else.
+points to, and writes a dated report to `tracker/lookups/`; the agent adds a short pointer to the
+task's notes. Otherwise it only reads.
 
 ## What it creates
 

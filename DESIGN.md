@@ -239,7 +239,7 @@ they cannot weigh. It reads the tracker first, because that is where the reasons
 are, then sends searchers at the code the tracker named. It reads each hit to its final ruling,
 since a log entry records a belief that a later one may overturn, and it reports each finding with
 its scope. The report is a dated snapshot in `tracker/lookups/`, outside what is read at session
-start, so it can go stale without breaking the one job; the task's notes get one line pointing to it.
+start, so it can go stale without breaking the one job; the task's notes get a short pointer to it.
 
 It triggers from its description only: when you ask, or when the agent is stuck or suspects past
 work holds the answer. A standing rule in the block would fire more reliably, at a cost in every
