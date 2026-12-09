@@ -11,8 +11,8 @@ coding and writing work.
 Once set up, you can just talk to your agent as usual and it will read and update the task docs for
 you. Starting a session is as simple as saying "Hey! Let's pick up the next task", or "Hey! What
 should we work on next?", or "Hi! I'd like to set up a new task". You can talk to your agent in plain
-English throughout, but the package also includes three skills that help maintain the quality of the
-information stored in the tracker.
+English throughout, but the package also includes four skills: three that help maintain the quality
+of the information stored in the tracker, and one that searches it before a decision.
 
 I have been using and refining this system across a few of my own projects over the last few months.
 It works pretty well and seems about the right size for academic work. Recently, as some projects have
@@ -46,7 +46,7 @@ closing. That can be an ordinary sentence in chat, or the dedicated `tracker-clo
 
 Notes like these rot in predictable ways. A correction gets appended below the stale claim it
 corrects, so the wrong version is still what a reader sees first. A summary at the top of a file stops
-matching the log beneath it. Keeping that rot in check is most of what the three skills do.
+matching the log beneath it. Keeping that rot in check is most of what the skills do.
 
 Finally, the system has the agent commit its work with git, so that anything committed can be rolled
 back. Commits land at session close, so the safety net is per session, not per edit. The agent drives
@@ -131,7 +131,7 @@ cloud-synced folder (Dropbox, iCloud, …) that you open from several machines, 
 there needs a deliberate choice. To move an existing project from one machine to several later, ask
 your agent to follow `tracker-setup/references/git_layouts.md`.
 
-**Copy all three skill directories, not just the one you think you need:** `tracker-close` and
+**Copy all four skill directories, not just the one you think you need:** `tracker-close` and
 `tracker-audit` read their templates and checks from `tracker-setup/references/` at runtime.
 
 **Upgrading:** pull your clone, delete the old skill directories — `rm -r ~/.claude/skills/tracker-*`
@@ -154,7 +154,7 @@ own description for the exact ones.
 installing them where your agent looks, and making sure it loads the tracker's instructions block at
 the start of each session. See [`OTHER-AGENTS.md`](OTHER-AGENTS.md).
 
-## The three skills
+## The four skills
 
 **`tracker-setup`** — run once per project. Checks for a git repo and initialises one if needed (asking
 how to lay things out if the project lives in a cloud-sync folder, since that changes the safe
@@ -172,6 +172,12 @@ what agents actually load — `INDEX.md`, `PRIORITIES.md`, the `CLAUDE.md` block
 of open tasks — reports at most ten findings ranked by how likely each is to cause a wrong decision,
 and walks you through the fixes. It also offers to migrate an older tracker format when it finds one.
 
+**`tracker-lookup`** — run when you want the agent to check what the project already learned before
+a decision: "check what we've done", "have we tried this before". The agent may also reach for it
+when stuck. A coordinator subagent searches the tracker first, then the code and git history it
+points to, and writes a dated report to `tracker/lookups/`; the agent adds a one-line pointer to the
+task's notes. It reads everything else and changes nothing else.
+
 ## What it creates
 
 ```
@@ -180,8 +186,9 @@ tracker/
 ├── PRIORITIES.md      what to do next, capped and reconciled every session
 ├── JOURNAL.md         rolled-off session history — never loaded, never deleted
 ├── ARCHIVE.md         closed phases moved out of INDEX — same idea
-└── detail/
-    └── T###_*.md      one file per task: current state + dated progress log
+├── detail/
+│   └── T###_*.md      one file per task: current state + dated progress log
+└── lookups/           tracker-lookup reports, dated snapshots — created on first use
 ```
 
 Every file above declares, on its own third line, how it may be written — rewritten in place,
@@ -224,4 +231,4 @@ skills: a quieter close, a smaller audit, and no decisions ledger.
 [`CHANGELOG.md`](CHANGELOG.md) records what has changed and when. The version numbers there are
 tracker *format* versions rather than a release count, so the first public release was v2 and the
 current format is v3. Releases within a format are numbered `3.1`, `3.2`, …; since 3.5 that number
-is the stamp in each project's `CLAUDE.md` block. The current release is 3.7.
+is the stamp in each project's `CLAUDE.md` block. The current release is 3.8.

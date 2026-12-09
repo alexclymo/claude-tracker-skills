@@ -18,15 +18,16 @@ Everything below is about making sure it gets read.
 
 The rest is minor. The skills need to be installed where your agent looks for them. `tracker-audit`
 asks its walkthrough questions with a Claude Code tool (`AskUserQuestion`) and may hand big reads to
-subagents; another agent can just ask in chat and read inline. The `R:Claude` column in the task
+subagents, and `tracker-lookup` hands its whole search to one; another agent can just ask in chat
+and read inline. The `R:Claude` column in the task
 tables is only a name, which could be replaced with `R:Agent` or similar if desired.
 
 ## One agent, not Claude Code
 
 Clone the repo, open your agent in the cloned folder, and paste this:
 
-> These are three skills written for Claude Code, in `skills/`. Install them for you, at the user
-> level, keeping the three folders side by side — `tracker-close` and `tracker-audit` read files
+> These are four skills written for Claude Code, in `skills/`. Install them for you, at the user
+> level, keeping the four folders side by side — `tracker-close` and `tracker-audit` read files
 > from `../tracker-setup/references/`. In the installed copies only: change every reference to the
 > instructions file `CLAUDE.md` to the file you load at session start (for most agents,
 > `AGENTS.md`), but do not rename the template file `claude_md_block.md`. Where a skill names a
@@ -63,7 +64,7 @@ line is what does the work. Point one way only — never have the two files refe
 then need the edit from the section above.)
 
 **Install the skills once and link them.** Install for Claude Code as in the
-[README](README.md#install), then link the three folders into the other agent's skills directory —
+[README](README.md#install), then link the four folders into the other agent's skills directory —
 for Codex:
 
 ```bash
@@ -71,9 +72,10 @@ mkdir -p ~/.agents/skills
 ln -s ~/.claude/skills/tracker-setup ~/.agents/skills/
 ln -s ~/.claude/skills/tracker-close ~/.agents/skills/
 ln -s ~/.claude/skills/tracker-audit ~/.agents/skills/
+ln -s ~/.claude/skills/tracker-lookup ~/.agents/skills/
 ```
 
-Link all three, never one alone, for the same `references/` reason as above. An upgrade is then a
+Link all four, never one alone, for the same `references/` reason as above. An upgrade is then a
 single reinstall on the Claude Code side.
 
 **Tell the other agent about Claude Code tools, once.** A few lines in its global instructions file

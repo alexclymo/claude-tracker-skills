@@ -211,8 +211,10 @@ block, loaded every session, tell the agent when to read and write each one:
   load, reports at most ten findings, and walks you through fixes five at a time. A retirement — one
   approach dead, another current — is something it asks about and sweeps on your yes; it never
   declares one.
+- **Before a decision with history**, you ask — "check what we've done" — or the agent, stuck,
+  reaches for `tracker-lookup`. It searches past work and leaves a dated report in `tracker/lookups/`.
 
-None of the three skills run themselves; an agent has to invoke them. That is deliberate for
+None of the four skills run themselves; an agent has to invoke them. That is deliberate for
 `tracker-close` above all — a skill that can block a session's end is one people learn to route
 around, so it never refuses to close.
 
@@ -220,6 +222,28 @@ The agent makes and revises decisions on its own, noting each one where it was m
 file of the task it came up in, as the work moves. The one judgment that stays yours is declaring
 something retired: guessing at that doesn't produce one bad line, it broadcasts a wrong marker
 everywhere the sweep reaches, which is why the audit asks you and never infers.
+
+### Looking back before deciding
+
+A tracker that records why an approach failed only helps if someone reads it at the moment of
+choosing again. That failed in practice: asked to make an interest rate clear a market, an agent
+designed the mechanism from scratch, though a finished sibling application in the same project had
+already solved it and its tracker held five lessons the new design then repeated. Even told to check
+prior work first, a fresh agent searched hard and missed them: it read the nearest code, not the
+closest earlier instance of the same mechanism, and it took rules scoped to one model as universal.
+
+`tracker-lookup` is the reading side of "decisions live where they were made". One coordinator
+subagent does the search, so the session's context gets ten lines rather than the search itself,
+and someone who has read everything does the interpreting — separate searchers each return pieces
+they cannot weigh. It reads the tracker first, because that is where the reasons and the failures
+are, then sends searchers at the code the tracker named. It reads each hit to its final ruling,
+since a log entry records a belief that a later one may overturn, and it reports each finding with
+its scope. The report is a dated snapshot in `tracker/lookups/`, outside what is read at session
+start, so it can go stale without breaking the one job; the task's notes get one line pointing to it.
+
+It triggers from its description only: when you ask, or when the agent is stuck or suspects past
+work holds the answer. A standing rule in the block would fire more reliably, at a cost in every
+project's context; that is kept in reserve until the description proves too weak.
 
 ## Notable design decisions
 
@@ -233,7 +257,7 @@ mechanically.
 
 **The agent drives; you talk in plain English.** There are no commands to memorize and no expectation
 that you edit the files by hand. The standing rules make reading and updating the tracker part of
-ordinary work, and even the three skills trigger on natural phrasing rather than a fixed syntax. It
+ordinary work, and even the skills trigger on natural phrasing rather than a fixed syntax. It
 should feel like working with a collaborator who keeps good notes, not like operating a bug tracker.
 
 **Nothing is ever lost.** Retired things get a banner, abandoned tasks keep their row and their ID,

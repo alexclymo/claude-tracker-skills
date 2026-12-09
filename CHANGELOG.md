@@ -10,13 +10,27 @@ there is no public v1. Format 1 was the informal version of this system I used o
 before the skills existed; it was never published. A release that changes the format bumps the
 number; releases that don't get a dated sub-entry under the current one, numbered `3.1`, `3.2`, ….
 Since 3.5 that number is also the `tracker-format` stamp, which the skills compare to catch a stale
-install. The current version is **3.7**.
+install. The current version is **3.8**.
 
 ## v3 — 2026-09-10
 
 Two months of daily use said the system worked but had become expensive to run. v3 cuts the
 ceremony: a quiet close, a smaller audit, no decisions ledger, and rules that live in the skills so
 fixes reach existing trackers.
+
+### 3.8 — 2026-12-09 — tracker-lookup
+
+- **Added:** a fourth skill, `tracker-lookup`, for checking what a project already learned before a
+  decision. It runs when you ask ("check what we've done", "have we tried this before") or when the
+  agent is stuck or suspects past work holds the answer. A coordinator subagent searches the
+  tracker first, then the code and git history the tracker points to, reading each hit to its final
+  ruling and keeping scope tags. It writes a dated report to `tracker/lookups/` and returns a short
+  summary; the agent adds a one-line pointer to the task's notes. It edits nothing else and never
+  commits: `tracker-close` commits the report with the rest of `tracker/`. Without subagents, it
+  searches inline.
+- **Migrating:** install the new folder alongside the other three (the usual `rm -r` and copy does
+  it). Nothing in projects changes by hand; the next `tracker-audit` brings a project's stamp to
+  `3.8`.
 
 ### 3.7 — 2026-11-16 — safer block refresh
 
