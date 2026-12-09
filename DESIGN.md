@@ -106,6 +106,12 @@ Rolled-off session history and closed phases, respectively. Both are append-only
 normal work, and never deleted. They exist so that `PRIORITIES.md` and `INDEX.md` can stay short
 without anything being lost: material moves *out*, rather than being trimmed away.
 
+### `lookups/` — what a search of past work found
+
+One dated report per `tracker-lookup` run: what the project does now, what it tried and rejected
+and why, what to reuse, and where each finding came from. Created on first use, never loaded at
+session start, never edited; the task the search served gets a short pointer in its Notes.
+
 ## Three write modes
 
 Every file above declares its write mode on its own third line, and every skill that touches it may
@@ -119,6 +125,9 @@ only write it that way:
   them needs reconciling.
 - **headed-append** (every `detail/T###_*.md` file) — a small current-state head paired with an
   appended body, both written in the same operation.
+
+Lookup reports in `lookups/` declare a fourth, simpler mode, **snapshot**: written once and never
+edited. They claim to be true only as of their date, and nothing reads them at session start.
 
 The point of typing files this way is not persuasion. It is that each kind of rot is tied to one way
 of writing a file, so a writer that keeps to the declared mode has nowhere left to produce it. A
@@ -212,7 +221,8 @@ block, loaded every session, tell the agent when to read and write each one:
   approach dead, another current — is something it asks about and sweeps on your yes; it never
   declares one.
 - **Before a decision with history**, you ask — "check what we've done" — or the agent, stuck,
-  reaches for `tracker-lookup`. It searches past work and leaves a dated report in `tracker/lookups/`.
+  reaches for `tracker-lookup`. It searches past work and leaves a dated report in
+  `tracker/lookups/`.
 
 None of the four skills run themselves; an agent has to invoke them. That is deliberate for
 `tracker-close` above all — a skill that can block a session's end is one people learn to route

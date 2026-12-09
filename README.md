@@ -100,6 +100,12 @@ there.
 
 Then do the work — normal conversation, no special commands.
 
+Before a decision you suspect the project has faced before — a method you tried on another model, a
+setting you tuned once — say "check what we've done on this first". The agent runs `tracker-lookup`:
+a subagent searches the task docs, code and git history and leaves a short report in
+`tracker/lookups/`, so the agent builds on what was learned instead of rediscovering it. The agent
+may also reach for it on its own when stuck, but for now the nudge is mostly yours.
+
 At the end, close the session off. Either invoke `tracker-close`, or just say something like "Thanks!
 That was a great session, let's close it off here." The agent writes the session's state back into
 `tracker/` so the next one can pick it up.
@@ -176,7 +182,8 @@ and walks you through the fixes. It also offers to migrate an older tracker form
 a decision: "check what we've done", "have we tried this before". The agent may also reach for it
 when stuck. A coordinator subagent searches the tracker first, then the code and git history it
 points to, and writes a dated report to `tracker/lookups/`; the agent adds a short pointer to the
-task's notes. Otherwise it only reads.
+task's notes. It edits nothing else and never commits; `tracker-close` commits the report with the
+rest of `tracker/`.
 
 ## What it creates
 
@@ -192,10 +199,10 @@ tracker/
 ```
 
 Every file above declares, on its own third line, how it may be written — rewritten in place,
-appended to only, or a current-state head paired with an appended body — and every skill here writes
-it only that way. That's the core of the design; `DESIGN.md` explains why. There is no decisions
-file: a choice made while working a task is a note in that task's file, and a rule for the whole
-project is a line in `CLAUDE.md`.
+appended to only, a current-state head paired with an appended body, or, for lookup reports, written
+once and never edited — and every skill here writes it only that way. That's the core of the design;
+`DESIGN.md` explains why. There is no decisions file: a choice made while working a task is a note
+in that task's file, and a rule for the whole project is a line in `CLAUDE.md`.
 
 To see what that looks like filled in, [`example/`](example/) is a worked example: a fictional
 empirical-economics paper caught mid-stream, with a complete `tracker/` beside it. Nothing in it
@@ -210,7 +217,7 @@ git-tracked record meant to outlive any one session — which is why these skill
 
 ## Design
 
-[`DESIGN.md`](DESIGN.md) walks through the structure of each file, the three write modes, and the one
+[`DESIGN.md`](DESIGN.md) walks through the structure of each file, the write modes, and the one
 job the whole thing serves.
 
 ## Status
@@ -226,7 +233,9 @@ information was being quietly loaded into context, causing agents to make mistak
 thought I'd corrected. I have tightened the rules on how large the task files can grow, and
 introduced these skills to periodically force myself and the agent to go through and tidy up the
 documents. Format v3 (September 2026) cut the ceremony back after two months of daily use of those
-skills: a quieter close, a smaller audit, and no decisions ledger.
+skills: a quieter close, a smaller audit, and no decisions ledger. Release 3.8 (December 2026) added
+a fourth skill, `tracker-lookup`, after an agent redesigned something a sibling part of the project
+had already solved, repeating mistakes its tracker had recorded.
 
 [`CHANGELOG.md`](CHANGELOG.md) records what has changed and when. The version numbers there are
 tracker *format* versions rather than a release count, so the first public release was v2 and the
