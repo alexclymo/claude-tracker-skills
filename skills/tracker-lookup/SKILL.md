@@ -35,13 +35,16 @@ For each:
   the time, which a later entry may overturn.
 - Note `★ SUPERSEDED`, `abandoned`, and scope tags like `[model-B]`: a rule for one model is
   evidence for another, not a rule for it.
-- When a hit names a function or setting, grep that name across `tracker/` too: lessons cluster
-  around the name the code used, not the task's words.
+- Once you find the production rule, grep each of its function and setting names across
+  `tracker/` and open every file that hits: why a setting has its value, and what the next value
+  broke, sits under that name — often deep in a long log, not in the task's own words.
 
 **Then the code, aimed by what the tracker named.** Send one or two searchers (a mid-tier model
 is enough; give each the exact files, names and question) at the closest prior instance's newest
-production code and at git: `git log -S<name>` / `-G<regex>` for when it changed, commit
-messages, comments naming an incident. On a small project, search inline.
+production code — the function that does the work *and* the driver or entry point that calls it,
+where its settings, bounds, starting values, schedules and convergence gates live — and at git:
+`git log -S<name>` / `-G<regex>` for when it changed, commit messages, comments naming an
+incident. Search inline only when the whole project is a handful of files.
 
 Stop at the final decision. If both passes find nothing, say so; do not widen the search.
 
@@ -57,7 +60,7 @@ If `tracker/` exists, write `tracker/lookups/YYYY-MM-DD_<topic>.md`:
 Question: <the decision>
 
 ## What we do now
-<the production rule, its settings, scope tag, where it lives>
+<the production rule; its settings, bounds, start and stop rules; scope tag; where it lives>
 ## Tried and rejected
 <each approach, why it failed, status (current / superseded / abandoned), source>
 ## Reuse vs change
