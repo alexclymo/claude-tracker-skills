@@ -16,11 +16,13 @@
 
 # Private working material (not for the public repo)
 private/
-# Root CLAUDE.md only — anchored so example/CLAUDE.md (a public worked example) is not swept up.
+/.superpowers/
+# Root rules files only — anchored so the ones in example/ (a public worked example) are not swept up.
+/AGENTS.md
 /CLAUDE.md
 
 # Dogfooded tracker — kept local + Dropbox only, never pushed to the public repo.
 # Deliberately untracked: Dropbox is its version history, so tracker-close and
-# tracker-audit skip their commit step for it (recorded in the root CLAUDE.md, also untracked).
+# tracker-audit skip their commit step for it (recorded in the root AGENTS.md, also untracked).
 # Anchored to root so example/tracker/ (a public worked example) is committed normally.
 /tracker/
