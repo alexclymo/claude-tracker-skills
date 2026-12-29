@@ -1,14 +1,13 @@
 ---
 name: tracker-setup
-description: Use when the user wants to set up the task system, set up a tracker, or initialise task tracking in a project — triggers like "set up the task system here", "set up a tracker for this project", "initialise task tracking". Checks for git (and asks how to lay it out if the project lives in a cloud-sync folder), scaffolds a tracker/ directory of task documents from templates, writes a short standing-rules block into CLAUDE.md, and seeds the task list from the project's code, git history, and TODOs. Manages project task *documents* on disk, not Claude Code's in-session task tools (TaskCreate/TaskList), which never persist.
+description: Use when the user wants to set up the task system, set up a tracker, or initialise task tracking in a project — triggers like "set up the task system here", "set up a tracker for this project", "initialise task tracking". Checks for git (and asks how to lay it out if the project lives in a cloud-sync folder), scaffolds a tracker/ directory of task documents from templates, writes a short standing-rules block into AGENTS.md or CLAUDE.md, and seeds the task list from the project's code, git history, and TODOs. Manages project task *documents* on disk, not the agent's own in-session task tools, which never persist.
 ---
 
 # tracker-setup
 
-One-time scaffold, run once at the project root. It creates `tracker/`, writes the standing-rules
-block into `CLAUDE.md`, and seeds the task list from what the project already contains. Templates
-and references are in `references/` beside this file. If the project already has a tracker, this
-skill refuses and hands off (step 0).
+Run once, at the project root. It creates `tracker/`, writes the standing-rules
+block into the project's rules file, and seeds the task list from what the project already contains.
+Templates and references are in `references/` beside this file.
 
 ## 0. Existing tracker?
 
@@ -53,7 +52,7 @@ Before writing anything, find what the project is already doing:
   obviously incomplete files — what is in flight.
 - The dependency order between these — what unblocks what.
 
-Each finding becomes one INDEX row (`ID | Task | Status | Depends | R:Human | R:Claude | Category`,
+Each finding becomes one INDEX row (`ID | Task | Status | Depends | R:Human | R:Agent | Category`,
 name ≤50 characters) and one detail file. Anything aspirational but unstarted is `proposed`, not
 `ready`. Number `T1xx` unless the scan clearly shows distinct phases. Phase names like "Data
 pipeline / Model estimation / Writeup" (research) or "Scaffolding / Core feature / Release"
@@ -63,10 +62,9 @@ pipeline / Model estimation / Writeup" (research) or "Scaffolding / Core feature
 
 Create `tracker/` and `tracker/detail/`. Write `INDEX.md`, `PRIORITIES.md`, `JOURNAL.md` and
 `ARCHIVE.md` from their templates in `references/`, plus one `detail/T###_<slug>.md` per task from
-step 2 from `detail_template.md`. Each template shows the shape with a worked example. For the four
-state files, carry the header — everything above the first project-content section or entry —
-verbatim, and replace every example row, bullet, and entry with this project's content, or leave
-the section empty where there is nothing yet.
+step 2 from `detail_template.md`. For the four state files, carry the header — everything above the
+first project-content section or entry — verbatim, and replace every example row, bullet, and entry
+with this project's content, or leave the section empty where there is nothing yet.
 
 - `INDEX.md`: header verbatim; `## The path forward` and one phase table per phase from step 2. A
   new project has one phase table.
@@ -76,17 +74,30 @@ the section empty where there is nothing yet.
 - `JOURNAL.md`, `ARCHIVE.md`: header only, no entries.
 - `detail/T###_<slug>.md`: title line `# T### — <task name>`, the file-type line verbatim, then all
   seven sections; `## Current state` opens with today's `*Refreshed:*` date and one line of real
-  status; `## Stopping criteria` and `## Progress log` left empty — stopping criteria are written
-  when autonomy is granted, and nothing has happened yet.
+  status; `## Stopping criteria` and `## Progress log` left empty.
 
-## 4. CLAUDE.md
+## 4. Rules file
 
-Ask two things, then write.
+The block goes in the project's **rules file**, `AGENTS.md` or `CLAUDE.md`. A file that imports or
+points to the other is never it, whatever else it holds.
+
+- Either file already has a line starting `<!-- BEGIN tracker`: stop and suggest `tracker-audit`;
+  never write a second block.
+- One file holds the rules: use it, and say so in one line. Don't ask.
+- Neither exists: ask — `AGENTS.md` plus a one-line `CLAUDE.md` (recommended: works with any
+  agent), or `CLAUDE.md` only (Claude Code alone).
+- Both hold rules of their own: ask which.
+
+Then make sure it gets loaded, creating the other file if missing, and say what you added:
+
+- Rules in `AGENTS.md`: unless `CLAUDE.md` imports or links to it, put `@AGENTS.md` at its top.
+- Rules in `CLAUDE.md`, and you are not Claude Code: unless `AGENTS.md` points to it, put `Read
+  CLAUDE.md in this folder: it holds this project's rules.` at its top.
+
+Ask two more things, then write.
 
 **Code changes on close** — how `tracker-close` treats code at session end: `auto` (commit code as
 a second, separate commit; the default if no preference), `ask` (ask each time), or `never`.
-`tracker/` is always committed separately from code; this only decides whether code is committed
-too.
 
 **Working relationship** (optional) — offer, don't push, a ≤80-word note, never a persona and never
 a claim of expertise. Fillable default:
@@ -97,18 +108,14 @@ a claim of expertise. Fillable default:
 > better than yours — defer there and check rather than assume. Escalate anything that changes the
 > project's direction.
 
-Then read `references/claude_md_block.md` and write two things, in order: its block — from the line
+Then read `references/agents_md_block.md` and write two things, in order: its block — from the line
 starting `<!-- BEGIN tracker` through `<!-- END tracker -->`, verbatim — and, **after** the END
 marker, that file's `## Project settings` stub with its placeholders replaced by this project's
 answers: the git layout letter and its reminder (omit this bullet if no layout was chosen in step
 1), the repo visibility from step 1, the code-commit preference, and the working-relationship note
 (omit if skipped).
 
-- No `CLAUDE.md`: create it with exactly those two parts.
-- `CLAUDE.md` exists and no line starts with `<!-- BEGIN tracker`: append both parts after a blank
-  line.
-- A line already starts with `<!-- BEGIN tracker`: stop and suggest `tracker-audit`; never write
-  a second block.
+A new rules file holds exactly those two parts; in an existing one, append them after a blank line.
 
 Locate `## Project settings` by that heading, never by "whatever follows END" — the file may carry
 the user's own sections there. If the heading exists, write into it; otherwise insert it directly
@@ -116,25 +123,19 @@ after `<!-- END tracker -->`, leaving everything else untouched.
 
 ## 5. Commit
 
-Layout D (no git): skip this step; say once that `tracker/` and `CLAUDE.md` exist on disk but are
-not under version control. Otherwise stage only what this skill created:
+Layout D (no git): skip this step; say once that these files are on disk but not under version
+control. Otherwise stage only what this skill created:
 
 ```bash
-git add tracker/ CLAUDE.md          # plus .gitignore, if step 1 wrote it
+git add tracker/ <each of AGENTS.md, CLAUDE.md, .gitignore this skill wrote>
 git diff --cached --stat
 ```
 
-The stat should show four `tracker/*.md` files, the detail files you wrote, `CLAUDE.md` and possibly
-`.gitignore`, a few tens of KB in total. If anything else is staged, stop and investigate. Then:
+If the stat shows anything else, stop and investigate. Then:
 
 ```bash
 git commit -m "Set up tracker/: scaffold task system"
 ```
 
-This is the only commit this skill makes. The project's own code stays as git left it.
-
-## What this leaves behind
-
-`tracker/` is now the project's source of truth, and the `CLAUDE.md` block puts its rules in
-context every session without anyone invoking anything. Everything else is invoked:
-`tracker-close` at each session end, `tracker-audit` when the human asks. Neither runs itself.
+Tell the user what comes next: `tracker-close` at each session end, `tracker-audit` when they ask.
+Neither runs itself.

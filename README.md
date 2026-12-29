@@ -1,12 +1,12 @@
-# Claude Code Task Tracker System
+# Task Tracker System for AI Agents
 
 **Author:** Alex Clymo
 
-This repo contains a lightweight task tracker system for using Claude Code on academic projects. The
-idea is to let Claude Code work more effectively and autonomously, to preserve key information across
-sessions, and to keep a simple to-do list that tracks tasks. The system is deliberately simple, built
-around markdown files in a `tracker/` folder, and sized for a typical academic project containing both
-coding and writing work.
+This repo contains a lightweight task tracker system for using AI agents on academic projects. It
+works with Claude Code, Codex, or both on the same project. The idea is to let the agent work more
+effectively and autonomously, to preserve key information across sessions, and to keep a simple
+to-do list that tracks tasks. The system is deliberately simple, built around markdown files in a
+`tracker/` folder, and sized for a typical academic project containing both coding and writing work.
 
 Once set up, you can just talk to your agent as usual and it will read and update the task docs for
 you. Starting a session is as simple as saying "Hey! Let's pick up the next task", or "Hey! What
@@ -20,22 +20,23 @@ been worked on for longer and longer, the task docs have tended to get too large
 conflicting information. That is what the new skills are for, and it is certainly the area where this
 system could use the most experimentation and improvement.
 
-The system should work with other agents, but has been primarily tested with Claude Code. See
-[`OTHER-AGENTS.md`](OTHER-AGENTS.md).
+Other agents should work too. Most of the testing so far has been in Claude Code;
+[`AGENT-SETUP.md`](AGENT-SETUP.md) covers each agent's setup and says what has been tested.
 
 Very much a work in progress — I'd be delighted if anyone uses or improves it, and comments are very
 welcome.
 
 ## The problem and this system's solution
 
-Claude Code sessions are stateless. An open problem is how to carry information across them. This
+Agent sessions are stateless. An open problem is how to carry information across them. This
 system is a modest attempt to solve that in the context of a typical academic project.
 
 At heart it is a simple to-do list stored in `tracker/INDEX.md`. Each active task gets its own
 markdown file holding the information needed to keep working on it, loaded and updated by the agent
 whenever that task is being worked on. Two short master files hold the list of tasks and the current
 priorities; decisions made along the way are noted in the task they belong to. These are read at the
-start of each session, via a small set of standing instructions placed in `CLAUDE.md`.
+start of each session, via a small set of standing instructions placed in the project's rules file,
+`AGENTS.md` or `CLAUDE.md`.
 
 A nice side effect is that the system organises your work and thoughts — which can get hard when
 you're working with AI agents that move quickly, sometimes across several projects at once. The
@@ -55,7 +56,7 @@ helps. Git is optional but highly recommended.
 
 ## Who this is for
 
-People running long, multi-session Claude Code projects — research projects, papers, codebases
+People running long, multi-session projects with an AI agent — research projects, papers, codebases
 worked on over months. The target audience is other academics, but the framework is general. It is
 overkill for a weekend project, where the scaffolding costs more than it returns. It is also
 too basic for larger or more advanced software projects, which will likely want something more
@@ -75,14 +76,14 @@ publish a clean copy of the finished work there. Don't flip your working repo to
 history goes with it, including everything ever committed and later deleted.
 
 `tracker-setup` asks once whether the repo is private or public and records the answer in
-`CLAUDE.md`, so the question never comes up day to day. In a private repo, `tracker-close` commits
+the rules file, so the question never comes up day to day. In a private repo, `tracker-close` commits
 and pushes every session. On a public repo, setup offers to keep `tracker/` out of git entirely, and
 the skills never push. This repo is that exception: it is public because the skills are, and its
 own tracker never enters git.
 
 ## What it is for, and what it isn't
 
-The point of this system is to let Claude Code work more autonomously while you stay firmly in the
+The point of this system is to let the agent work more autonomously while you stay firmly in the
 steering seat. It is not for one-shotting or vibe-coding academic work. Agents are not good enough at
 frontier economics for that, and a tracker that has gone stale will quietly lead one off course
 rather than keep it on track. You still read the code, still decide what counts as a result, and
@@ -111,7 +112,7 @@ That was a great session, let's close it off here." The agent writes the session
 `tracker/` so the next one can pick it up.
 
 To browse your to-do list, just look at `tracker/INDEX.md` — it is human-readable. It's best not to
-edit it yourself; leave that to Claude.
+edit it yourself; leave that to the agent.
 
 You can read any of the files in the `tracker/` folder to see what information the system has stored.
 Then, periodically — whenever the docs start to feel stale — run `tracker-audit` to bring them back
@@ -119,53 +120,56 @@ into line. It reports what it found and walks you through the fixes five questio
 
 ## Install
 
-Clone this repo and copy the skills to your user-level skills directory if you want them available
-across all your projects:
+**Never install this yourself: ask your agent to do it.** That goes for installing the skills, for
+upgrading them, and for setting up the tracker in a project. You don't need to run any commands or
+create any files.
 
-```bash
-git clone https://github.com/alexclymo/claude-tracker-skills.git
-cp -r claude-tracker-skills/skills/* ~/.claude/skills/
-```
+**1. Install the skills, once per computer.** Open your agent anywhere and paste this:
 
-Or copy them into a single project's `.claude/skills/` instead, if you would rather keep them scoped
-to one project.
+> Install the tracker skills from https://github.com/alexclymo/claude-tracker-skills for me. Follow
+> `AGENT-SETUP.md` in that repo. Ask me first whether I use Claude Code, Codex, or both.
 
-If you installed them at the user level and work from more than one computer, install them on each —
-that directory is per-machine and doesn't sync. And if the project you're tracking already lives in a
-cloud-synced folder (Dropbox, iCloud, …) that you open from several machines, read [the git caveat in
-`DESIGN.md`](DESIGN.md#git-and-the-cloud-sync-caveat) before running `tracker-setup` — the git layout
-there needs a deliberate choice. To move an existing project from one machine to several later, ask
-your agent to follow `tracker-setup/references/git_layouts.md`.
+It may ask your permission before it writes to its skills folder.
 
-**Copy all four skill directories, not just the one you think you need:** `tracker-close` and
-`tracker-audit` read their templates and checks from `tracker-setup/references/` at runtime.
+**2. Set up a tracker, once per project.** Start a new session at your project's root and say:
 
-**Upgrading:** pull your clone, delete the old skill directories — `rm -r ~/.claude/skills/tracker-*`
-(or the project-local equivalent) — then copy, so that files a newer version dropped go with them.
-Each project's `CLAUDE.md` block records the version of its tracker files, `tracker-format: 3.N`.
-`tracker-close` says in one line when your installed skills are older or newer than the project, and
-`tracker-audit` also tells you when this repo has a newer release on GitHub; upgrading is up to
-you. A fork's copy checks this repo too, unless you change the address in `tracker-audit`.
+> Set up a tracker for this project.
 
-**What the skills do to git without asking:** `tracker-setup` makes one commit of `tracker/` and
-`CLAUDE.md`; `tracker-close` commits `tracker/` at every session end and, in a repo recorded as
-private, pushes to its remote. Only history rewrites ever prompt. Decide whether you want that before
-installing.
+The agent asks you a few questions, creates the files and seeds the task list. No slash command is
+needed: each skill triggers on a handful of natural phrasings, listed in its own description.
 
-Then just say, in a Claude Code session at your project's root: **"set up a tracker for this
-project."** No slash command needed — each skill triggers on a handful of natural phrasings; see its
-own description for the exact ones.
+**3. Upgrade, whenever you like:**
 
-**Other agents (Codex, etc.):** the skills are plain Markdown and run elsewhere with light setup —
-installing them where your agent looks, and making sure it loads the tracker's instructions block at
-the start of each session. See [`OTHER-AGENTS.md`](OTHER-AGENTS.md).
+> Upgrade my tracker skills from https://github.com/alexclymo/claude-tracker-skills, following
+> `AGENT-SETUP.md` in that repo.
+
+`tracker-close` tells you in one line when your skills and a project's tracker are on different
+versions, and `tracker-audit` tells you when this repo has a newer release and offers to bring the
+project up to date.
+
+Good to know before you start:
+
+- **What the skills do to git without asking.** `tracker-setup` makes one commit of `tracker/` and the
+  rules file. `tracker-close` commits `tracker/` at every session end and, in a repo recorded as
+  private, pushes to its remote. Only history rewrites ever prompt. Decide whether you want that
+  before installing.
+- **More than one computer.** The skills don't sync, so ask your agent to install them on each one.
+- **Cloud-synced folders** (Dropbox, iCloud, …). If you open the project from several computers, read
+  [the git caveat in `DESIGN.md`](DESIGN.md#git-and-the-cloud-sync-caveat) before setting up a tracker:
+  the git layout there needs a deliberate choice, and your agent will ask you for it. You can also ask
+  it later to move an existing project from one computer to several.
+
+[`AGENT-SETUP.md`](AGENT-SETUP.md) has the steps your agent follows, what differs between agents, and
+what has been tested.
 
 ## The four skills
 
 **`tracker-setup`** — run once per project. Checks for a git repo and initialises one if needed (asking
 how to lay things out if the project lives in a cloud-sync folder, since that changes the safe
-choice), scaffolds `tracker/` from templates, writes a `CLAUDE.md` standing-rules block, and populates
-an initial task list from the project's code base, git history, and TODOs.
+choice), scaffolds `tracker/` from templates, writes a standing-rules block into the `AGENTS.md`
+or `CLAUDE.md` you already have, and populates an initial task list from the project's code base, git
+history, and TODOs. A new project gets `AGENTS.md`, plus a one-line `CLAUDE.md` that imports it,
+unless you choose otherwise.
 
 **`tracker-close`** — run at the end of every session that touched a tracked project. Sets the
 status of the tasks the session worked, writes the session's state into `tracker/`, checks the head
@@ -174,7 +178,7 @@ as private. It is quiet by design — at most eight lines of output, the last of
 up next session.
 
 **`tracker-audit`** — run by hand, when the docs feel stale or on whatever cadence you like. Reads
-what agents actually load — `INDEX.md`, `PRIORITIES.md`, the `CLAUDE.md` block, and the detail files
+what agents actually load — `INDEX.md`, `PRIORITIES.md`, the tracker block, and the detail files
 of open tasks — reports at most ten findings ranked by how likely each is to cause a wrong decision,
 and walks you through the fixes. It also offers to migrate an older tracker format when it finds one.
 
@@ -202,18 +206,18 @@ Every file above declares, on its own third line, how it may be written — rewr
 appended to only, a current-state head paired with an appended body, or, for lookup reports, written
 once and never edited — and every skill here writes it only that way. That's the core of the design;
 `DESIGN.md` explains why. There is no decisions file: a choice made while working a task is a note
-in that task's file, and a rule for the whole project is a line in `CLAUDE.md`.
+in that task's file, and a rule for the whole project is a line in its rules file.
 
 To see what that looks like filled in, [`example/`](example/) is a worked example: a fictional
 empirical-economics paper caught mid-stream, with a complete `tracker/` beside it. Nothing in it
 runs — the folder exists so you can read a real tracker before scaffolding your own.
 
-## Not Claude Code's built-in task tools
+## Not your agent's built-in task list
 
-This is unrelated to Claude Code's in-session task tools, `TaskCreate` / `TaskList`. Those are scoped
-to a single conversation and nothing written there survives past it. `tracker/` is a durable,
-git-tracked record meant to outlive any one session — which is why these skills are named
-`tracker-*` rather than `task-*`, specifically to avoid that collision.
+This is unrelated to the task or plan lists some agents keep during a session, such as Claude Code's
+`TaskCreate` / `TaskList`. Those are not a lasting project record. `tracker/` is a durable,
+git-tracked one, meant to outlive any one session — which is why these skills are named `tracker-*`
+rather than `task-*`, specifically to avoid that collision.
 
 ## Design
 
@@ -223,7 +227,7 @@ job the whole thing serves.
 ## Status
 
 The basic tracker system has been in daily use on my own projects for several months and is nice to
-work with: Claude uses it naturally to store what matters, and you can pick up tasks without
+work with: the agent uses it naturally to store what matters, and you can pick up tasks without
 re-explaining them every session.
 
 The skills arrived in July 2026 with format v2. They were made because the original system was
@@ -240,4 +244,4 @@ had already solved, repeating mistakes its tracker had recorded.
 [`CHANGELOG.md`](CHANGELOG.md) records what has changed and when. The version numbers there are
 tracker *format* versions rather than a release count, so the first public release was v2 and the
 current format is v3. Releases within a format are numbered `3.1`, `3.2`, …; since 3.5 that number
-is the stamp in each project's `CLAUDE.md` block. The current release is 3.8.
+is the stamp in each project's tracker block. The current release is 3.9.

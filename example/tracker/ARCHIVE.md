@@ -12,8 +12,8 @@ table exactly as it last read in `INDEX.md`. A tracker migrated from format 2 al
 
 ### Phase 0 — Project setup (closed 2026-05-30)
 
-| ID | Task | Status | Depends | R:Human | R:Claude | Category |
-|-----|------|--------|---------|---------|----------|----------|
+| ID | Task | Status | Depends | R:Human | R:Agent | Category |
+|-----|------|--------|---------|---------|---------|----------|
 | T001 | Set up repo and analysis environment | done | — | ok | ok | code |
 | T002 | Secure NHPS data access and codebook | done | T001 | ok | ok | data |
 

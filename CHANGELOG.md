@@ -10,13 +10,43 @@ there is no public v1. Format 1 was the informal version of this system I used o
 before the skills existed; it was never published. A release that changes the format bumps the
 number; releases that don't get a dated sub-entry under the current one, numbered `3.1`, `3.2`, ….
 Since 3.5 that number is also the `tracker-format` stamp, which the skills compare to catch a stale
-install. The current version is **3.8**.
+install. The current version is **3.9**.
+
+**Never install or upgrade by hand: ask your agent to do it.** See the [README](README.md#install).
+Older entries below that describe copying files are for the agent.
 
 ## v3 — 2026-09-10
 
 Two months of daily use said the system worked but had become expensive to run. v3 cuts the
 ceremony: a quiet close, a smaller audit, no decisions ledger, and rules that live in the skills so
 fixes reach existing trackers.
+
+### 3.9 — 2026-12-29 — any agent
+
+- **Changed:** the tracker no longer assumes Claude Code. It is meant for Claude Code, Codex, or both
+  on the same project, and the skills' wording names no agent unless the step differs for it.
+- **Changed:** a project's rules can live in `AGENTS.md` or `CLAUDE.md`. The rules file is whichever
+  of the two holds the tracker block; close, audit and lookup look in both.
+- **Changed:** `tracker-setup` writes its block to the rules file the project already has and says
+  which. It used to write to `CLAUDE.md` even when the rules were in `AGENTS.md`, where other agents
+  never saw it. It asks only when there is neither file, or two with separate rules. A new project
+  gets `AGENTS.md` plus a one-line `CLAUDE.md` that imports it, unless you choose `CLAUDE.md` only.
+- **Added:** setup makes sure the rules get loaded. With rules in `AGENTS.md`, `CLAUDE.md` imports it;
+  with rules in `CLAUDE.md` and an agent other than Claude Code running setup, `AGENTS.md` points to
+  it.
+- **Changed:** the `R:Claude` column is now `R:Agent`. When `tracker-audit` brings a project up to
+  date, it renames the column in `INDEX.md` too; closed phases in `ARCHIVE.md` keep the old heading.
+- **Changed:** the canonical block's file is now `agents_md_block.md`, was `claude_md_block.md`. A
+  one-line file stays at the old name, so the audit in releases 3.5 to 3.8 still sees that there is a
+  newer release.
+- **Changed:** installing, upgrading and setting up a project are jobs for your agent, not for you.
+  The README gives you the sentences to say, and `AGENT-SETUP.md` has the steps the agent follows.
+  The skills now offer to do an upgrade themselves.
+- **Changed:** `OTHER-AGENTS.md` is now `AGENT-SETUP.md`, covering Claude Code, Codex, both,
+  or another agent. `example/` uses the new layout.
+- **Migrating:** ask your agent to upgrade your tracker skills, then run `tracker-audit` in each
+  project and say yes to the refresh. A project with only a `CLAUDE.md` works as before. If you move a project's rules to `AGENTS.md` yourself,
+  first have 3.9 installed on every computer you open it from.
 
 ### 3.8 — 2026-12-09 — tracker-lookup
 

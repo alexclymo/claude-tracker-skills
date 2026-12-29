@@ -11,7 +11,7 @@ What to do now. Read after `INDEX.md`. Bullets ≤30 words, each naming a task I
 
 - The sparse-income subgroup surfaced in `T103` (`detail/T103_build_regression_dataset.md`) needs a
   call before `T201` can start — decide whether it forces a schema change.
-- The backward-fill imputation rule in `T101`'s Notes was chosen by Claude and is not yet confirmed
+- The backward-fill imputation rule in `T101`'s Notes was chosen by the agent and is not yet confirmed
   — confirm it before relying on it in the writeup.
 
 ## Next priorities

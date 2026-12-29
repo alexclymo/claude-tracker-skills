@@ -3,7 +3,7 @@
 A self-contained, **non-working** illustration of the `tracker/` task system, applied
 to a fictional empirical-economics paper. Nothing here runs: `code/main.py` raises
 `NotImplementedError` and `tex/main.tex` is a skeleton that isn't meant to compile into a real
-document. The point of the folder is the `tracker/` directory and the `CLAUDE.md` standing-rules
+document. The point of the folder is the `tracker/` directory and the `AGENTS.md` standing-rules
 block beside it.
 
 ## What the fake project is
@@ -15,7 +15,7 @@ still a skeleton. That's what makes the tracker interesting to look at.
 
 ## How to read it
 
-Read in the same order a real session would (`CLAUDE.md` spells this out):
+Read in the same order a real session would (`AGENTS.md` spells this out):
 
 1. `tracker/INDEX.md` — the map: two live phases plus one archived, every task and its status.
 2. `tracker/PRIORITIES.md` — what the next session would pick up, and why.
@@ -38,7 +38,8 @@ Three things are worth noticing, because they are the format's whole reason to e
 ```
 example/
   README.md          this file
-  CLAUDE.md          standing-rules block + this project's settings (loaded every session)
+  AGENTS.md          standing-rules block + this project's settings (loaded every session)
+  CLAUDE.md          one line, `@AGENTS.md`, so Claude Code loads the same rules
   tex/main.tex       skeleton paper — placeholder, does not compile to real results
   code/main.py       skeleton pipeline — placeholder, raises NotImplementedError
   tracker/

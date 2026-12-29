@@ -2,7 +2,7 @@
 
 This document explains how the tracker system is put together and why it is shaped the way it is —
 what each file is for, how each is allowed to be written, and the rules that keep the whole thing
-consistent. See [`README.md`](README.md) for what it does and how to install it; this is for whether
+consistent. See [`README.md`](README.md) for what it does and how to have your agent install it; this is for whether
 the design holds up.
 
 ## The core idea
@@ -30,8 +30,8 @@ the top. Deliberately *not* a list of what to do next; that is `PRIORITIES.md`'s
 ```markdown
 ## Phase 1: Data pipeline
 
-| ID | Task | Status | Depends | R:Human | R:Claude | Category |
-|-----|------|--------|---------|---------|----------|----------|
+| ID | Task | Status | Depends | R:Human | R:Agent | Category |
+|-----|------|--------|---------|---------|---------|----------|
 | T101 | Ingest raw survey data | done | — | ok | ok | code |
 | T102 | Clean and validate schema | done | T101 | ok | ok | code |
 | T103 | Build feature extraction | in-progress | T102 | — | ok | code |
@@ -98,7 +98,8 @@ restriction — is a dated note in that task's `## Notes`, scope-tagged if it on
 or regime. v2 kept a separate decisions ledger with per-decision files and a ratification column; it
 was retired in v3 because few decisions in a live project are final, agents filed facts there as
 rulings, and the ledger cost more to keep honest than it returned. A rule that genuinely binds the
-whole project is a line in `CLAUDE.md`, written with the human's say-so.
+whole project is a line in its rules file (`AGENTS.md` or `CLAUDE.md`), written with the human's
+say-so.
 
 ### `JOURNAL.md` and `ARCHIVE.md` — the overflow
 
@@ -142,8 +143,8 @@ The tracker has one job: what an agent reads at session start must be currently 
 enough to be read. Everything below serves that. v2 stated most of this ground as nine numbered
 invariants; v3 rewords the rules, adds a few, and drops the numbers, which only ever served
 cross-references between the skills. The canonical wording lives with the skills, in
-[`claude_md_block.md`](skills/tracker-setup/references/claude_md_block.md), and is copied into each
-project's `CLAUDE.md`. When the canonical text changes, `tracker-audit` offers to regenerate the
+[`agents_md_block.md`](skills/tracker-setup/references/agents_md_block.md), and is copied into each
+project's rules file. When the canonical text changes, `tracker-audit` offers to regenerate the
 copy, so a fix reaches an existing tracker the next time its owner runs an audit and says yes. Each
 rule carries the failure that produced it.
 
@@ -183,7 +184,7 @@ signalling it, because the retirement had been recorded a level away, in the dec
 nothing carried it outward. A retirement is an event with a sweep attached, not a quiet edit.
 
 **Decisions live where they were made.** A choice made inside a task is a note in that task's detail
-file; a rule binding the whole project is a line in `CLAUDE.md`, written with the human's say-so;
+file; a rule binding the whole project is a line in its rules file, written with the human's say-so;
 retiring something project-wide is the human's call, never an agent's inference.
 
 **Stopping criteria before autonomy.** Success condition, bailout condition and a wall-clock cap go
@@ -205,7 +206,7 @@ per-item limits that survive — a task name that stays a name — are writing r
 
 ## How it gets used
 
-Day to day you don't manage these files by hand. The standing rules in the generated `CLAUDE.md`
+Day to day you don't manage these files by hand. The standing rules in the generated tracker
 block, loaded every session, tell the agent when to read and write each one:
 
 - **At session start**, the agent reads `INDEX.md` and `PRIORITIES.md` — what exists and what's next
@@ -215,7 +216,7 @@ block, loaded every session, tell the agent when to read and write each one:
 - **At session end**, `tracker-close` writes the session's state back: it sets the status of every
   task the session worked, refreshes their heads, rolls the oldest `Recent sessions` note into
   `JOURNAL.md`, commits `tracker/` separately from any code, and says what to pick up next time.
-- **Once per project**, `tracker-setup` scaffolds the folder and writes the `CLAUDE.md` block.
+- **Once per project**, `tracker-setup` scaffolds the folder and writes the tracker block.
 - **Now and then**, when the docs start to drift, *you* run `tracker-audit`: it reads what agents
   load, reports at most ten findings, and walks you through fixes five at a time. A retirement — one
   approach dead, another current — is something it asks about and sweeps on your yes; it never
@@ -283,13 +284,13 @@ until you say yes: whether a claim is *actually* stale, or whether two docs genu
 reading rather than a measurement, and a skill that silently rewrites a corpus it just misread is
 worse than no skill at all. The same line is why an agent can sweep a retirement but never declare one.
 
-**Format is versioned, migrations are opt-in.** The generated `CLAUDE.md` block carries a
+**Format is versioned, migrations are opt-in.** The generated tracker block carries a
 `tracker-format` stamp; each skill targets a version. A tracker older than the running skill is read
 as-is — the skills stay backward-compatible — and a migration is *suggested* at session handoff, run
 deliberately by the human through `tracker-audit`, never forced mid-task. A format change is an
 event the human opts into, not a tax the tooling imposes. v3 also made the format cheaper to change:
 the rules agents follow live in the skills and are read at runtime, and the few lines a project
-carries — the `CLAUDE.md` block and the two state-file headers — are regenerated by `tracker-audit`.
+carries — the tracker block and the two state-file headers — are regenerated by `tracker-audit`.
 Since 3.5 the stamp names the release, `3.N`, so a machine running stale skills is caught: close
 says so in one line after its work, and audit stops before writing a project newer than itself. Audit
 also mentions a newer public release, but never insists: upgrading is the user's call.
@@ -341,7 +342,7 @@ trade-offs: the git database *outside* the sync folder (one machine — recommen
 on every machine plus a shared private remote (recommended for several machines: the remote carries
 the history, and each session starts by checking that git and the synced files agree); or no git at
 all (sync history is then the only history). Whichever you pick, the choice and a one-line reminder of
-its pitfall are written into `CLAUDE.md`, so later sessions know the ground they stand on.
+its pitfall are written into the rules file, so later sessions know the ground they stand on.
 
 The several-machine option rests on one move worth explaining. Under it, the files and the history
 travel separately: the sync client carries the files, the remote carries the history. On arriving at
@@ -354,12 +355,12 @@ stops and says so rather than guessing. Commits this machine made but never push
 place: a clean tree on top of them can only be its own work, while on the other machine the same
 files arrive as uncommitted edits and stop it.
 
-The approach I use mostly sidesteps the multi-computer half of the problem: Claude Code works on a
+The approach I use mostly sidesteps the multi-computer half of the problem: the agent works on a
 project from a single, always-on machine in my office, and I reach that machine from my laptop or
-phone over `/remote-control` or SSH. The git database lives on that machine, outside Dropbox, with a
-remote copy on GitHub. When away from the office, I work on or view my files from my other devices
-using Dropbox — while talking to Claude over remote — and they sync straight back to the office
-machine, where Claude Code handles the git history as part of its tracker process. For the
+phone over SSH or the agent's own remote access. The git database lives on that machine, outside
+Dropbox, with a remote copy on GitHub. When away from the office, I work on or view my files from my
+other devices using Dropbox — while talking to the agent remotely — and they sync straight back to
+the office machine, where the agent handles the git history as part of its tracker process. For the
 occasional day when the office machine is busy or unreachable, my projects use the several-machine
 option, so a home machine can pick up the work, with the session-start check confirming it starts
 from what was last pushed.
@@ -374,8 +375,8 @@ because once pushed it is permanent. One default cannot serve both, so the skill
 say so.
 
 The question is settled once, up front. `tracker-setup` asks whether the repo is private or public
-— or reads the answer from GitHub — and records it in `CLAUDE.md`'s Project settings. From then on
-the skills only read that line: a private repo is committed and pushed every session with no
+— or reads the answer from GitHub — and records it under Project settings in the rules file. From
+then on the skills only read that line: a private repo is committed and pushed every session with no
 questions, and a public one is never pushed. A project set up before this rule is asked once, the
 first time close or audit needs the answer. Where the remote is on GitHub, close also checks before
 pushing, which catches a repo flipped public after setup. Elsewhere the recorded answer stands, and

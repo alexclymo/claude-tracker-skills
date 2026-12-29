@@ -1,6 +1,6 @@
 ---
 name: tracker-lookup
-description: Use when the user asks to check past work — "check what we've done", "have we tried this before", "look back at our earlier work", "what did we decide about X" — or when the agent is stuck, about to design or replace something the project may have built before, or suspects the project's task docs, code, or history hold the answer. Searches the project's tracker/, code, and git through a coordinator subagent and leaves a dated report. Manages project task *documents* on disk, not Claude Code's in-session task tools (TaskCreate/TaskList), which never persist.
+description: Use when the user asks to check past work — "check what we've done", "have we tried this before", "look back at our earlier work", "what did we decide about X" — or when the agent is stuck, about to design or replace something the project may have built before, or suspects the project's task docs, code, or history hold the answer. Searches the project's tracker/, code, and git through a coordinator subagent and leaves a dated report. Manages project task *documents* on disk, not the agent's own in-session task tools, which never persist.
 ---
 
 # tracker-lookup
@@ -16,9 +16,9 @@ Write the brief. Search finds only what it is pointed at, so name the mechanism 
 - **Decision:** what is being chosen, in one sentence; the task ID if one fits.
 - **Names:** the mechanism's other names — function and setting names, old task titles, the
   term another part of the project would use for the same thing.
-- **Prior instances:** where else this project did *the same mechanism* — sibling applications
-  or models `CLAUDE.md` lists (newest production tree, not lineages it marks retired). The
-  closest one, not the nearest code, is where the lessons are.
+- **Prior instances:** where else this project did *the same mechanism* — sibling applications or
+  models `AGENTS.md` or `CLAUDE.md` lists (newest production tree, not lineages it marks retired).
+  The closest one, not the nearest code, is where the lessons are.
 
 ## 2. Coordinator
 
@@ -28,8 +28,8 @@ This project only, unless the user named another. Without subagents, do 3 and 4 
 ## 3. Search (coordinator)
 
 **Tracker first; it holds the why and the failures.** Grep `tracker/` (INDEX, `detail/`,
-`ARCHIVE.md`, `JOURNAL.md`) and `CLAUDE.md` outside its tracker block for the names. Open only hits.
-For each:
+`ARCHIVE.md`, `JOURNAL.md`), `AGENTS.md` and `CLAUDE.md` for the names, skipping the tracker block.
+Open only hits. For each:
 
 - Read to the final decision or the end of the Progress log; a log entry records a belief at
   the time, which a later entry may overturn.

@@ -91,8 +91,8 @@ recommendations of roughly 100k–200k tokens.
 **Keep using plan mode and brainstorming.** This system does not replace them, and there is nothing
 about having a tracker that means you should stop planning things properly.
 
-**Name the mess.** Tell the agent — in `CLAUDE.md`, so it sticks — that any temporary files it makes
-while working on a task should be labelled with a lab naming scheme tied to that task, so an
+**Name the mess.** Tell the agent — in `AGENTS.md` or `CLAUDE.md`, so it sticks — that any temporary
+files it makes while working on a task should be labelled with a lab naming scheme tied to that task, so an
 exploratory script becomes something like `lab_t21_robustness.py`. Agents make a lot of files, and
 this is how you keep track of them. Then keep a clear line between lab files and the actual
 production pipeline, which should follow an obvious convention of its own — `main1_cali.py`,
@@ -128,4 +128,5 @@ One candid note. Earlier versions kept a separate `DECISIONS.md` ledger. In fast
 went stale, and the agent filed things there that were not important, or not general enough to still
 be true a few sessions later, so v3 retired it. A decision now lives where it was made — a dated
 note in the task's detail file — and the rare rule that binds the whole project is a line in
-`CLAUDE.md` that you sign off on. Less to maintain, and nothing stale gets loaded every session.
+`AGENTS.md` or `CLAUDE.md` that you sign off on. Less to maintain, and nothing stale gets loaded
+every session.

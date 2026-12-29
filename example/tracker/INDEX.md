@@ -5,9 +5,9 @@
 What exists and what state it's in. What to do next is `PRIORITIES.md`.
 
 Status: `done` · `in-progress` · `ready` · `blocked` · `proposed` · `abandoned` (kept, never
-deleted). `R:Human` / `R:Claude`: `ok` once that party reviewed the row; review never gates `done`.
-IDs number by phase (`T1xx`, `T2xx`), never reused. Task names ≤50 characters; detail belongs in
-the detail file. ≤10 path-forward bullets of ≤30 words, each naming a task. Closed phases move to
+deleted). `R:Human` / `R:Agent`: `ok` once that party reviewed the row; review never gates `done`.
+IDs number by phase (`T1xx`, `T2xx`), never reused. Task names ≤50 characters; detail belongs in the
+detail file. ≤10 path-forward bullets of ≤30 words, each naming a task. Closed phases move to
 `ARCHIVE.md`. Rules: the `tracker-*` skills.
 
 ## The path forward
@@ -24,15 +24,15 @@ Closed 2026-05-30 — full task table in `ARCHIVE.md`.
 
 ## Phase 1: Data pipeline
 
-| ID | Task | Status | Depends | R:Human | R:Claude | Category |
-|-----|------|--------|---------|---------|----------|----------|
+| ID | Task | Status | Depends | R:Human | R:Agent | Category |
+|-----|------|--------|---------|---------|---------|----------|
 | T101 | Ingest survey panel data | done | — | ok | ok | code |
 | T102 | Clean and validate schema | done | T101 | ok | ok | code |
 | T103 | Build regression dataset | in-progress | T102 | — | ok | code |
 
 ## Phase 2: Analysis and writeup
 
-| ID | Task | Status | Depends | R:Human | R:Claude | Category |
-|-----|------|--------|---------|---------|----------|----------|
+| ID | Task | Status | Depends | R:Human | R:Agent | Category |
+|-----|------|--------|---------|---------|---------|----------|
 | T201 | Estimate baseline regression | blocked | T103 | — | — | analysis |
 | T202 | Draft paper | proposed | T201 | — | — | writing |

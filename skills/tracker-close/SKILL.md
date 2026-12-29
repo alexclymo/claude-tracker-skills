@@ -1,6 +1,6 @@
 ---
 name: tracker-close
-description: Use when ending a session, closing out, wrapping up and updating the task docs, or at session end — triggers like "end the session", "close out", "wrap up and update the task docs", "let's close for today", "session end". Writes the session's state into tracker/ (statuses, progress logs with refreshed heads, PRIORITIES), commits tracker/ separately from code, and ends with what to pick up next session. Quiet by design: at most eight lines of output. Manages project task *documents* on disk, not Claude Code's in-session task tools (TaskCreate/TaskList), which never persist.
+description: Use when ending a session, closing out, wrapping up and updating the task docs, or at session end — triggers like "end the session", "close out", "wrap up and update the task docs", "let's close for today", "session end". Writes the session's state into tracker/ (statuses, progress logs with refreshed heads, PRIORITIES), commits tracker/ separately from code, and ends with what to pick up next session. Quiet by design: at most eight lines of output. Manages project task *documents* on disk, not the agent's own in-session task tools, which never persist.
 ---
 
 # tracker-close
@@ -10,8 +10,9 @@ commit, or in one plain sentence saying why there is none. Output is at most eig
 changed, a drift sentence and a version line if any, the commit, and what to pick up next. Report
 failures only; never print numbers, check results, or files that passed.
 
-The rules you are keeping are in the project's `CLAUDE.md` block. The templates and the checks this
-skill uses are in `../tracker-setup/references/`, relative to this skill's own directory.
+The rules you are keeping are the tracker block in the project's **rules file**: whichever of
+`AGENTS.md` and `CLAUDE.md` holds that block. The templates and the checks this skill uses are in
+`../tracker-setup/references/`, relative to this skill's own directory.
 
 ## 1. Statuses
 
@@ -35,7 +36,8 @@ Rewrite `PRIORITIES.md`: `Notes for next session` and `Next priorities` to where
 is still there; refresh `*Last updated:*`.
 
 Touch INDEX's `## The path forward` only if a status changed, and then only the bullets that
-changed. Set `R:Human` / `R:Claude` to `ok` for rows a party reviewed this session.
+changed. Set `R:Human` / `R:Agent` (`R:Claude` in older tables) to `ok` for rows a party reviewed
+this session.
 
 ## 3. Check
 
@@ -63,14 +65,14 @@ size, and never as a general "the docs could use a look". If you saw nothing, sa
 
 ## 5. Version
 
-The stamp `tracker-format: 3.N` in `claude_md_block.md` is these skills' version; the one in
-`CLAUDE.md` is the project's. Compare major, then `N`, as integers; a bare `3` is 3.0, no stamp is
-older than any. Equal: say nothing. Otherwise one line naming both — skills older: reinstall them;
+The stamp `tracker-format: 3.N` in `agents_md_block.md` is these skills' version; the one in the
+rules file is the project's. Compare major, then `N`, as integers; a bare `3` is 3.0, no stamp is
+older than any. Equal: say nothing. Otherwise one line naming both — skills older: offer to upgrade them (their repo's `AGENT-SETUP.md`);
 skills newer: run `tracker-audit` to bring the project up to date. Never edit the stamp.
 
 ## 6. Commit
 
-Read `## Project settings` in `CLAUDE.md`. If the git layout is D, say in one sentence that the
+Read `## Project settings` in the rules file. If the git layout is D, say in one sentence that the
 tracker's history is the sync folder's and stop here. No `Repo visibility` line: ask once, private
 or public, and record it there, to commit with `tracker/`. If `tracker/` is gitignored, say its
 history lives outside git and skip to code below. Otherwise:

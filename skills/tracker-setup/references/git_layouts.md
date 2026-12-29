@@ -31,7 +31,7 @@ Under A–C all working files sync, gitignored ones too.
   commit. Each other machine, once: `mkdir -p "$HOME/git-repos" && git clone --no-checkout
   --separate-git-dir="$HOME/git-repos/<project-name>.git" <remote> "$(mktemp -d)/x"`, then the
   sync check. Never run `git init` in the synced folder there: it rewrites `.git` for every machine.
-  If you can message a session on the other machine (Claude Code: Remote Control), ask the user
+  If you can message a session on the other machine, ask the user
   to connect one and name it; setup is easier coordinated.
 - **D:** run no git command. Tell the user `tracker/` will not be under version control; still
   write a `.gitignore`.
